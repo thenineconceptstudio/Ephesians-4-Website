@@ -62,6 +62,20 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{const li=e.target;if(!e.isI
 {let read=0;new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||read||calm)return;read=1;
 [...e.target.children].forEach((x,i)=>x.animate([{transform:'translateY(26px)',opacity:.15},{transform:'none',opacity:1}],{duration:800,delay:i*130,easing:'cubic-bezier(.16,.8,.24,1)',fill:'backwards'}))}),{threshold:.2}).observe($('#verse'))}
 
+/* ---------- phone: swipe meters, package tabs, depth on scroll ---------- */
+$$('.films,#pk,#tks').forEach(r=>{const m=document.createElement('div');m.className='meter';m.setAttribute('aria-hidden','true');m.innerHTML='<i></i>';r.after(m);const n=r.children.length;
+ const set=()=>{const d=r.scrollWidth-r.clientWidth;m.style.setProperty('--w',100/n+(d>0?r.scrollLeft/d:0)*(100-100/n)+'%')};r.addEventListener('scroll',set,{passive:true});set()});
+{const r=$('#pk'),t=document.createElement('div');t.id='tabs';t.setAttribute('role','group');t.setAttribute('aria-label','Packages');
+t.innerHTML=D.packages.map((p,i)=>`<button type="button" aria-pressed="${!i}">${esc(p.name)}</button>`).join('');r.before(t);
+const b=[...t.children],step=()=>r.children[1]?r.children[1].offsetLeft-r.children[0].offsetLeft:1;
+b.forEach((x,i)=>x.onclick=()=>r.scrollTo({left:i*step(),behavior:calm?'auto':'smooth'}));
+r.addEventListener('scroll',()=>{const end=r.scrollLeft>=r.scrollWidth-r.clientWidth-4,k=end?b.length-1:Math.round(r.scrollLeft/step());b.forEach((x,i)=>x.setAttribute('aria-pressed',i===k))},{passive:true})}
+{const phone=matchMedia('(max-width:820px)'),ol=$('#live ol');let q=0;
+const paint=()=>{q=0;if(!phone.matches)return;const y=scrollY,h=innerHeight;
+ if(ol.offsetParent){const b=ol.getBoundingClientRect();ol.style.setProperty('--p',Math.max(0,Math.min(100,(h*.62-b.top)/b.height*100))+'%')}
+ if(!calm&&y<h*1.2){$('#cover').style.setProperty('--sy',y*.22+'px');$('#cover').style.setProperty('--kb',y*-.1+'px');$('#ah').style.setProperty('--sy',y*.16+'px')}};
+addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(paint)},{passive:true});paint()}
+
 /* ---------- forms: Netlify Forms when live, honest message in preview ---------- */
 $$('form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const o=f.querySelector('output');
  if(!LIVE){o.textContent='Draft preview: nothing was sent. This form switches on when the site goes live.';return}
